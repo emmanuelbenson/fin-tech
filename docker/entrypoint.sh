@@ -18,6 +18,11 @@ until nc -z db 5432; do
   sleep 1
 done
 
+echo "Waiting for Redis..."
+until nc -z redis 6379; 
+do sleep 1; 
+done
+
 # 4. Run Migrations
 # --force is required to run migrations in "production" environments
 php artisan migrate --force

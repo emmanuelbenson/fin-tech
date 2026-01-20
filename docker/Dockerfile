@@ -17,6 +17,7 @@ RUN apt-get update && apt-get install -y \
 
 # Install PHP extensions required by Laravel 11
 RUN docker-php-ext-install pdo_pgsql mbstring exif pcntl bcmath gd zip
+RUN pecl install redis && docker-php-ext-enable redis
 
 # Get latest Composer from the official image
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
