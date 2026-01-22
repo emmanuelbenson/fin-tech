@@ -57,6 +57,19 @@ services:
       timeout: 3s
       retries: 5
 
+  queue:
+      build:
+          context: .
+          dockerfile: docker/Dockerfile
+      entrypoint: [ "php", "artisan", "queue:work", "--tries=5" ]
+      depends_on:
+          - db
+          - redis
+      networks:
+          - laravel
+
+
+
 networks:
   laravel:
     driver: bridge

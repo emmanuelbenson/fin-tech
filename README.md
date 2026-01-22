@@ -1,66 +1,225 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# FinTech Wallet Backend (Laravel 11)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+## Project Overview
+This project is a **production‑grade FinTech wallet backend** built with **Laravel 11, PHP 8.2+, PostgreSQL, and Redis**. It models real‑world financial systems using **double‑entry ledger accounting**, strong idempotency guarantees, database‑level concurrency control, and asynchronous processing.
 
-## About Laravel
+The system supports:
+- Multi‑currency wallets (fiat & crypto)
+- Ledger‑based balance management (no direct mutation)
+- Wallet‑to‑wallet transfers
+- Bill payments
+- Crypto deposits via webhooks
+- Withdrawals
+- Safe retries and reversals
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+The focus is **correctness, auditability, and safety under concurrency**, not UI or business rules.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+---
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Architecture Explanation
 
-## Learning Laravel
+### High‑Level Design
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+```
+HTTP / Webhooks
+   ↓
+Controllers (thin)
+   ↓
+Domain Services
+   ↓
+Database Transactions
+   ↓
+Double‑Entry Ledger
+```
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+### Key Principles
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- **Double‑entry accounting**: Every movement creates a debit and a credit entry
+- **Wallets are explicit entities**: user wallets and system wallets are first‑class rows
+- **Balances are derived** from ledger entries (stored for performance, reconstructible)
+- **Database transactions & row locks** enforce correctness
+- **Queues** handle long‑running and external operations
 
-## Laravel Sponsors
+### Important Components
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+- **Wallets** – represent ownership of funds
+- **Transactions** – high‑level financial intent
+- **Ledger entries** – immutable debit/credit records
+- **System wallets** – holding, settlement, clearing accounts
+- **Jobs** – async processing with retry & overlap prevention
 
-### Premium Partners
+---
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+## Setup Instructions
 
-## Contributing
+### Requirements
+- PHP 8.2+
+- Composer
+- PostgreSQL 14+
+- Redis
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### Installation
+- Ensure you have Docker and Docker Compose installed.
 
-## Code of Conduct
+NB: At build stage, the composer will install PHP extensions required by Laravel.
+    In the docker-comose.yml file, there's a queue service. It depends on the 
+    redis service. The entrypoint script will ensure that the app key exists.
+    If does not exists, it will generate it. It also wait for the PostgreSql 
+    and the redis services to be ready before starting the php-fpm service.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+docker compose up --build
+```
 
-## Security Vulnerabilities
+### Database & Cache
+#### Bash into the container and run the migrations and seeders
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+$ docker compose exec app bash
+$ php artisan migrate --seed
+```
 
-## License
+### Health Check
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```http
+GET /api/health
+```
+
+Returns:
+```json
+{
+    "status": "ok",
+    "services": {
+        "database": "ok",
+        "redis": "ok"
+    },
+    "timestamp": "2026-01-21T18:37:15+00:00"
+}
+```
+
+---
+
+## Environment Variables
+
+```env
+APP_NAME=Laravel
+APP_ENV=local
+APP_KEY=
+APP_DEBUG=true
+APP_TIMEZONE=UTC
+APP_URL=http://localhost
+
+APP_LOCALE=en
+APP_FALLBACK_LOCALE=en
+APP_FAKER_LOCALE=en_US
+
+APP_MAINTENANCE_DRIVER=file
+# APP_MAINTENANCE_STORE=database
+
+PHP_CLI_SERVER_WORKERS=4
+
+BCRYPT_ROUNDS=12
+
+DB_CONNECTION=pgsql
+DB_HOST=db
+DB_PORT=5432
+DB_DATABASE=laravel
+DB_USERNAME=root
+DB_PASSWORD=secret
+
+BROADCAST_CONNECTION=log
+FILESYSTEM_DISK=local
+QUEUE_CONNECTION=redis
+
+CACHE_STORE=redis
+CACHE_PREFIX=
+
+MEMCACHED_HOST=redis
+
+REDIS_CLIENT=phpredis
+REDIS_HOST=redis
+REDIS_PASSWORD=null
+REDIS_PORT=6379
+
+```
+
+---
+
+## How Idempotency Is Handled
+
+Idempotency is enforced at **multiple layers**:
+
+1. **Client‑provided idempotency keys**
+   - Stored on `transactions`
+   - Reused requests return the original result
+
+2. **Database uniqueness constraints**
+   - Crypto webhooks: `(provider, external_reference)`
+
+3. **Row‑level locking**
+   - Prevents double spending under concurrency
+
+4. **Processed flags**
+   - Ensures webhooks and jobs run once
+
+5. **Queue retry safety**
+   - Jobs are safe to re‑execute
+
+This combination ensures **exactly‑once financial effects**, even with retries and crashes.
+
+---
+
+## Trade‑offs & Assumptions
+
+### Trade‑offs
+- Balances are stored for performance but always reconstructible
+- Simpler signature verification (mocked) for crypto providers
+- No FX conversion or pricing engine
+- No fraud or limits engine
+
+### Assumptions
+- Single database (no sharding)
+- Trusted internal services
+- External providers may replay requests
+- Ledger is the source of truth
+
+These choices keep the system focused on **core financial correctness**.
+
+---
+
+## What I Would Improve in Production
+
+1. **Ledger Invariant Enforcement**
+   - Automated checks: Σ debits = Σ credits
+
+2. **Balance Reconstruction Service**
+   - Scheduled reconciliation & drift detection
+
+3. **Fraud & Risk Engine**
+   - Velocity limits, AML rules, sanctions screening
+
+4. **Observability**
+   - Distributed tracing
+   - Structured audit logs
+
+5. **Multi‑region & HA**
+   - Read replicas
+   - Queue failover
+
+6. **Security Hardening**
+   - Provider‑specific webhook signing
+   - HSM‑backed secrets
+
+7. **Testing**
+   - Property‑based tests
+   - Concurrency & chaos testing
+
+---
+
+## Final Note
+
+This codebase is intentionally designed to 
+reflect **real FinTech engineering constraints**. 
+Every flow prioritizes **financial safety, 
+auditability, and determinism**.
+

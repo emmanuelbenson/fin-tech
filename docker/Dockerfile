@@ -25,6 +25,12 @@ COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 # Set working directory
 WORKDIR /var/www
 
+# Copy app files
+COPY . .
+
+# Install dependencies at build time
+RUN composer install --no-interaction --optimize-autoloader --no-dev
+
 # Create non-privileged user for security
 RUN useradd -G www-data,root -u 1000 -d /home/dev dev && \
     mkdir -p /home/dev/.composer && \

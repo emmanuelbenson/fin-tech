@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Redis;
 
 class HealthController extends Controller
 {
-    public function __invoke(): JsonResponse
+    public function check(): JsonResponse
     {
         $dbStatus = 'ok';
         $redisStatus = 'ok';
