@@ -8,10 +8,10 @@ return new class extends Migration {
     public function up(): void
     {
         Schema::create('wallet_transfers', function (Blueprint $table) {
-            $table->uuid('id')->primary();
+            $table->id();
 
-            $table->uuid('from_wallet_id')->index();
-            $table->uuid('to_wallet_id')->index();
+            $table->foreignId('from_wallet_id')->constrained('wallets');
+            $table->foreignId('to_wallet_id')->constrained('wallets');
 
             $table->string('currency', 10);
             $table->decimal('amount', 36, 18);

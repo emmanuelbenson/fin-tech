@@ -8,9 +8,9 @@ return new class extends Migration {
     public function up(): void
     {
         Schema::create('wallet_transactions', function (Blueprint $table) {
-            $table->uuid('id')->primary();
+            $table->id();
 
-            $table->uuid('wallet_id')->index();
+            $table->foreignId('wallet_id')->constrained('wallets');
 
             $table->string('type'); // credit | debit
 

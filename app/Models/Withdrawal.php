@@ -8,7 +8,7 @@ class Withdrawal extends Model
 {
     protected $fillable = [
         'transaction_id',
-        'user_wallet_id',
+        'wallet_id',
         'amount',
         'status',
         'destination',

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Jobs\ProcessCryptoWebhookJob;
 use App\Models\CryptoWebhook;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
 
 class CryptoWebhookController extends Controller
@@ -32,6 +33,8 @@ class CryptoWebhookController extends Controller
                 'signature' => $data['signature'],
             ]
         );
+
+        Log::debug('Crypto webhook dispatching...');
 
         ProcessCryptoWebhookJob::dispatch($webhook->id);
 

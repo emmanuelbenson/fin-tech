@@ -8,9 +8,9 @@ return new class extends Migration {
     public function up(): void
     {
         Schema::create('wallets', function (Blueprint $table) {
-            $table->id()->primary();
+            $table->id();
             $table->uuid('user_id')->nullable();
-            $table->string('name')->nullable()->after('id');
+            $table->string('name')->nullable();
             $table->enum('type', ['user', 'system'])->default('user');
             $table->string('currency', 10);
             $table->decimal('balance', 36, 18)->default(0);            $table->timestamps();

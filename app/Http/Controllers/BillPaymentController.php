@@ -16,6 +16,7 @@ class BillPaymentController extends Controller
             'amount' => 'required|numeric|min:1',
             'reference' => 'required|string',
             'idempotency_key' => 'nullable|string',
+            'metadata' => 'nullable|array',
         ]);
 
         $userWallet = Wallet::findOrFail($data['wallet_id']);
@@ -25,15 +26,14 @@ class BillPaymentController extends Controller
             ->where('name', 'holding')
             ->firstOrFail();
 
-        $bill = $service->initiate(
+        return $service->initiate(
             $userWallet,
             $holdingWallet,
             $data['biller'],
             $data['amount'],
             $data['reference'],
-            $data['idempotency_key'] ?? null
+            $data['idempotency_key'] ?? null,
+            $data['metadata'] ?? []
         );
-
-        return response()->json([ 'status' => 'success', 'bill_payment' => $bill, ]);
     }
 }

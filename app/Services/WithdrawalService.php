@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Domain\Exceptions\InsufficientFundsException;
 use App\Models\Withdrawal;
 use App\Models\Wallet;
 use App\Models\Transaction;
@@ -46,7 +47,7 @@ class WithdrawalService
             $holdingWallet = $wallets[$holdingWallet->id];
 
             if (bccomp($userWallet->balance, $amount, 8) < 0) {
-                throw new RuntimeException('Insufficient balance');
+                throw new InsufficientFundsException((string)$userWallet->id, $amount, (string)$userWallet->balance);
             }
 
             $tx = app(TransferService::class)->transfer(
@@ -60,7 +61,7 @@ class WithdrawalService
 
             return Withdrawal::create([
                 'transaction_id' => $tx->id,
-                'user_wallet_id' => $userWallet->id,
+                'wallet_id' => $userWallet->id,
                 'amount' => $amount,
                 'status' => 'pending',
                 'destination' => $destination,

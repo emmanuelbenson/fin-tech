@@ -4,15 +4,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\Wallet;
-use App\Services\TransferService;
+use App\Services\WalletTransferService;
 use Illuminate\Http\Request;
 
 class WalletTransferController extends Controller
 {
-    /**
-     * @throws \Throwable
-     */
-    public function transfer(Request $request, TransferService $service)
+
+    public function transfer(Request $request, WalletTransferService $service)
     {
         $data = $request->validate([
             'from_wallet_id' => 'required|integer|exists:wallets,id',

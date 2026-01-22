@@ -26,6 +26,7 @@ class TransferService
         array $metadata = []
     ): Transaction {
         if ($from->currency !== $to->currency) {
+            Log::error('CurrencyMismatchException: '.json_encode([$from->currency, $to->currency]));
             throw new CurrencyMismatchException($from->currency, $to->currency);
         }
 
@@ -55,6 +56,7 @@ class TransferService
             $to   = $wallets[$to->id];
 
             if (bccomp($from->balance, $amount, 8) < 0) {
+                Log::error('InsufficientFundsException: ' . json_encode([$from->id, $amount, $from->balance]));
                 throw new InsufficientFundsException((string)$from->id, $amount, (string)$from->balance);
             }
 

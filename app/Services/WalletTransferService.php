@@ -2,11 +2,13 @@
 
 namespace App\Services;
 
+use App\Domain\Exceptions\CurrencyMismatchException;
+use App\Domain\Exceptions\InsufficientFundsException;
 use App\Models\Wallet;
 use App\Models\WalletTransfer;
 use App\Models\WalletTransaction;
 use Illuminate\Support\Facades\DB;
-use RuntimeException;
+use Illuminate\Support\Facades\Log;
 
 class WalletTransferService
 {
@@ -43,11 +45,11 @@ class WalletTransferService
             $toWallet = $wallets[$to->id];
 
             if ($fromWallet->currency !== $toWallet->currency) {
-                throw new RuntimeException('Currency mismatch');
+                throw new CurrencyMismatchException($fromWallet->currency, $toWallet->currency);
             }
 
             if (bccomp($fromWallet->balance, $amount, 18) < 0) {
-                throw new RuntimeException('Insufficient balance');
+                throw new InsufficientFundsException((string)$fromWallet->id, $amount, (string)$fromWallet->balance);
             }
 
             $transfer = WalletTransfer::create([

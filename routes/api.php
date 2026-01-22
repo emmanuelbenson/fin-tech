@@ -7,17 +7,6 @@ use App\Http\Controllers\WalletController;
 use App\Http\Controllers\BillPaymentController;
 use App\Http\Controllers\WithdrawalController;
 
-Route::match(['get', 'post'], '/debug', function () {
-    return response()->json([
-        'method' => request()->method(),
-        'path' => request()->path(),
-        'works' => true
-    ]);
-});
-
-Route::get('/ping', fn() => response()->json(['ok' => true]));
-
-
 /*
 |--------------------------------------------------------------------------
 | API Routes

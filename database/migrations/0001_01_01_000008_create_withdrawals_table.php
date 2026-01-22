@@ -10,7 +10,7 @@ return new class extends Migration {
         Schema::create('withdrawals', function (Blueprint $table) {
             $table->id();
             $table->foreignId('transaction_id')->constrained();
-            $table->foreignId('user_wallet_id')->constrained('wallets');
+            $table->foreignId('wallet_id')->constrained('wallets');
             $table->decimal('amount', 24, 8);
             $table->enum('status', ['pending', 'success', 'failed']);
             $table->string('destination'); // bank account / crypto address

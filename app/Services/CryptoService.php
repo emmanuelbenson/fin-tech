@@ -8,6 +8,7 @@ use App\Domain\Exceptions\WalletNotFoundException;
 use App\Models\CryptoWebhook;
 use App\Models\Wallet;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use RuntimeException;
 
 class CryptoService
@@ -26,12 +27,15 @@ class CryptoService
 
             $walletId = $webhook->payload['wallet_id'] ?? null;
             if (!$walletId) {
+                Log::error('WalletNotFoundException: ', $walletId);
                 throw new WalletNotFoundException($walletId);
             }
 
             $userWallet = Wallet::lockForUpdate()->findOrFail($walletId);
 
+            Log::info('Checking wallet currency ....');
             if ($userWallet->currency !== $webhook->currency) {
+                Log::error('CurrencyMismatchException: ', [$webhook->currency, $userWallet->currency]);
                 throw new CurrencyMismatchException($webhook->currency, $userWallet->currency);
             }
 
@@ -60,7 +64,9 @@ class CryptoService
 
     protected function verifySignature(array $payload, string $signature): void
     {
-        if ($signature !== 'valid-signature') {
+        Log::info('Verifying signature ....');
+        if ($signature !== 'mock-signature-value') {
+            Log::error('Invalid signature', $payload);
             throw new InvalidSignatureException();
         }
     }

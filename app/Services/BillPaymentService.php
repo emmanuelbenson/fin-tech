@@ -9,6 +9,7 @@ use App\Models\BillPayment;
 use App\Models\Transaction;
 use App\Models\Wallet;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use RuntimeException;
 
 class BillPaymentService
@@ -71,7 +72,7 @@ class BillPaymentService
                 'biller' => $biller,
                 'amount' => $amount,
                 'status' => 'pending',
-                'metadata' => $metadata,
+                'metadata' => $metadata ?? [],
             ]);
 
             ProcessBillPaymentJob::dispatch($bill->id);

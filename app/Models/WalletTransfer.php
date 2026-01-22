@@ -7,8 +7,6 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 
 class WalletTransfer extends Model
 {
-    use HasUuids;
-
     protected $fillable = [
         'from_wallet_id',
         'to_wallet_id',
